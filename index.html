@@ -4,1473 +4,1318 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ペースノート</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              500: '#2563eb',
-              600: '#1d4ed8',
-              700: '#1e40af',
-            },
-            paper: '#f8f9fa'
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body {
-      background-color: #eef2f6;
-      color: #1e293b;
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warn: #d97706;
+      --warn-light: #fffbeb;
+      --ok: #059669;
+      --ok-light: #ecfdf5;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    .app-shell {
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    body {
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      background-color: #f8f9fa;
-      box-shadow: 0 0 28px rgba(15, 23, 42, 0.06);
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-badge.ok { background: var(--ok-light); color: var(--ok); border-color: #a7f3d0; }
+    .sync-badge.ing { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; }
+    .sync-badge.err { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+
+    /* Main Content */
+    main {
+      padding: 14px 14px 24px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Cards & Lists (隙間が伸びないよう固定) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      flex: none;
+    }
+
+    .list-stack {
       display: flex;
       flex-direction: column;
-      position: relative;
+      justify-content: flex-start;
+      gap: 12px;
+      height: auto;
     }
-    .pb-safe {
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .bottom-nav-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
     }
-    .modal-enter {
-      animation: modalFadeIn 0.18s ease-out forwards;
+
+    /* Alert Banner */
+    .alert-banner {
+      background: var(--warn-light);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
     }
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .alert-banner.show { display: block; }
+    .alert-banner.high {
+      background: var(--danger-light);
+      border-color: #fca5a5;
+      color: #991b1b;
     }
-    .task-done {
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger-light);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .row > .grow { flex: 1; min-width: 0; }
+
+    /* Task Item */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      flex: none;
+    }
+    .task-item.done {
+      opacity: 0.6;
+      background: #f9fafb;
+    }
+    .task-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex: none;
+    }
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .task-title {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .task-item.done .task-title {
       text-decoration: line-through;
-      color: #94a3b8;
     }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .pill.due-soon { background: var(--warn-light); color: var(--warn); border-color: #fde68a; }
+    .pill.due-over { background: var(--danger-light); color: var(--danger); border-color: #fecaca; }
+    .pill.manual { background: var(--primary-light); color: var(--primary); border-color: #bfdbfe; cursor: pointer; }
+
+    /* Manual Card */
+    .manual-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .manual-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .manual-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .manual-card-preview {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* Health Signs */
+    .signs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sign-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sign-chip.active {
+      background: var(--warn-light);
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+    }
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .counter-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px 0;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1.05;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cal-cell.empty {
+      border-color: transparent;
+      background: transparent;
+      cursor: default;
+    }
+    .cal-cell.today {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 700;
+    }
+    .cal-cell.selected {
+      outline: 2px solid var(--primary);
+    }
+    .cal-dots {
+      display: flex;
+      gap: 2px;
+      min-height: 6px;
+    }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .dot.task { background: var(--primary); }
+    .dot.due { background: var(--danger); }
+    .dot.sign { background: var(--warn); }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+    }
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .muted-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ヘッダー -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 id="headerTitle" class="text-base font-bold text-slate-800 tracking-tight truncate">ペースノート</h1>
-          <span id="headerSubtitle" class="text-[11px] text-slate-500 font-medium hidden sm:inline"></span>
+  <header>
+    <div class="brand">
+      <h1>ペースノート</h1>
+      <p id="header-sub">今日のタスク</p>
+    </div>
+    <button id="sync-badge" class="sync-badge" type="button" onclick="syncFromCloud()">同期: 未設定</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: 今日 -->
+    <section id="tab-today" class="tab-panel active">
+      <div id="alert-banner" class="alert-banner"></div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">今日やること（<span id="today-date-label"></span>）</h2>
+          <div class="row">
+            <button class="btn btn-sm" type="button" onclick="openTemplateModal()">テンプレ生成</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openTaskModal()">+ 追加</button>
+          </div>
         </div>
-        <p id="headerDateText" class="text-[11px] text-slate-500 font-medium"></p>
+        <div id="today-task-list" class="list-stack"></div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- 同期ステータスバッジ兼ボタン -->
-        <button id="syncStatusBtn" type="button" title="タップして手動同期" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 transition active:scale-95 bg-slate-50 border-slate-200 text-slate-500">
-          <i id="syncStatusIcon" class="fa-solid fa-cloud text-[11px]"></i>
-          <span id="syncStatusText">未設定</span>
-        </button>
-      </div>
-    </header>
 
-    <!-- メイン領域 -->
-    <main id="mainContent" class="flex-1 px-4 pt-4 pb-safe space-y-4 overflow-x-hidden"></main>
-
-    <!-- ボトムナビゲーション（4タブ） -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[520px] z-30 bg-white/95 backdrop-blur border-t border-slate-200 bottom-nav-safe">
-      <div class="grid grid-cols-4 h-16">
-        <button data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-1 text-brand-600 transition-colors">
-          <i class="fa-solid fa-house text-lg"></i>
-          <span class="text-[11px] font-semibold">今日</span>
-        </button>
-        <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors">
-          <i class="fa-regular fa-calendar-days text-lg"></i>
-          <span class="text-[11px] font-medium">カレンダー</span>
-        </button>
-        <button data-tab="manuals" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors">
-          <i class="fa-solid fa-book-open text-lg"></i>
-          <span class="text-[11px] font-medium">マニュアル</span>
-        </button>
-        <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition-colors">
-          <i class="fa-solid fa-sliders text-lg"></i>
-          <span class="text-[11px] font-medium">設定</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- トースト -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-800 text-white text-xs font-medium shadow-lg transition-all whitespace-nowrap"></div>
-
-    <!-- 汎用モーダル -->
-    <div id="modalOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="modal-enter w-full max-w-[520px] max-h-[88vh] bg-white rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
-          <h2 id="modalTitle" class="text-sm font-bold text-slate-800 truncate pr-2"></h2>
-          <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition">
-            <i class="fa-solid fa-xmark text-base"></i>
-          </button>
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">今日の予兆チェック</h2>
+          <span class="muted-note" id="sign-summary-today">問題なし</span>
         </div>
-        <div id="modalBody" class="p-4 overflow-y-auto flex-1 space-y-4"></div>
+        <div id="today-signs-grid" class="signs-grid"></div>
+        <div class="counter-box">
+          <span>今日のタバコ本数</span>
+          <div class="counter-ctrl">
+            <button class="btn btn-sm" type="button" onclick="adjustSmoke(-1)">−</button>
+            <span id="smoke-count">0</span>
+            <button class="btn btn-sm" type="button" onclick="adjustSmoke(1)">＋</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: カレンダー -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <div class="cal-header">
+          <button class="btn btn-sm" type="button" onclick="changeMonth(-1)">‹</button>
+          <strong id="cal-month-label"></strong>
+          <button class="btn btn-sm" type="button" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="task-meta" style="margin-top:8px;">
+          <span><span class="dot task" style="display:inline-block;"></span> 実行予定</span>
+          <span><span class="dot due" style="display:inline-block;"></span> 本当の締切</span>
+          <span><span class="dot sign" style="display:inline-block;"></span> 予兆サイン</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title" id="cal-selected-title">選択日の詳細</h2>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openTaskModal(null, state.selectedDate)">+ 追加</button>
+        </div>
+        <div id="cal-detail-list" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: マニュアル -->
+    <section id="tab-manuals" class="tab-panel">
+      <div class="row">
+        <input class="grow" id="manual-search" type="text" placeholder="検索..." oninput="renderManuals()" />
+        <button class="btn btn-primary" type="button" onclick="openManualModal()">+ 新規マニュアル</button>
+      </div>
+      <div id="manual-list" class="list-stack"></div>
+    </section>
+
+    <!-- TAB 4: 設定 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">クラウド自動同期（GAS）</h2>
+        </div>
+        <div class="field">
+          <label>ウェブアプリURL（/exec で終わるURL）</label>
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary grow" type="button" onclick="saveGasUrlAndPush()">保存して送信</button>
+          <button class="btn grow" type="button" onclick="syncFromCloud()">読み込み</button>
+        </div>
+        <p class="muted-note" style="margin-top:8px;">URLを保存すると、編集時に裏側でスプレッドシートへ自動送信します。</p>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">予兆サイン項目の管理</h2>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="grow" id="new-sign-input" type="text" placeholder="例：返信が億劫になる" />
+          <button class="btn btn-sm" type="button" onclick="addHealthSign()">追加</button>
+        </div>
+        <div id="settings-signs-list" class="signs-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">バックアップ（JSON）</h2>
+        </div>
+        <div class="row">
+          <button class="btn grow" type="button" onclick="exportJson()">エクスポート</button>
+          <label class="btn grow" style="cursor:pointer;">
+            インポート
+            <input type="file" accept="application/json" style="display:none;" onchange="importJson(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+      <span class="nav-icon">🏠</span><span>今日</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="nav-icon">📅</span><span>カレンダー</span>
+    </button>
+    <button class="nav-btn" data-tab="manuals" onclick="switchTab('manuals')">
+      <span class="nav-icon">📖</span><span>マニュアル</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span><span>設定</span>
+    </button>
+  </nav>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('task-modal')">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title" id="task-modal-title">タスクを追加</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('task-modal')">閉じる</button>
+      </div>
+      <input type="hidden" id="task-id" />
+      <div class="field">
+        <label>タイトル</label>
+        <input id="task-title-input" type="text" placeholder="例：判定結果Excelひな型を作成" />
+      </div>
+      <div class="row">
+        <div class="field grow">
+          <label>実行予定日（着手日）</label>
+          <input id="task-do-date" type="date" />
+        </div>
+        <div class="field grow">
+          <label>本当の締切日</label>
+          <input id="task-due-date" type="date" />
+        </div>
+      </div>
+      <div class="field">
+        <label>紐づけるマニュアル</label>
+        <select id="task-manual-select"></select>
+      </div>
+      <div class="field">
+        <label>メモ</label>
+        <textarea id="task-memo-input" placeholder="気づいたことや確認事項など"></textarea>
+      </div>
+      <div class="row">
+        <button id="task-delete-btn" class="btn btn-danger" type="button" style="display:none;" onclick="deleteTask()">削除</button>
+        <button class="btn btn-primary grow" type="button" onclick="saveTask()">保存</button>
       </div>
     </div>
   </div>
 
-  <!-- インポート用隠しinput -->
-  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+  <!-- Manual Modal -->
+  <div id="manual-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('manual-modal')">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title" id="manual-modal-title">マニュアル</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('manual-modal')">閉じる</button>
+      </div>
+      <input type="hidden" id="manual-id" />
+      <div class="field">
+        <label>タイトル</label>
+        <input id="manual-title-input" type="text" placeholder="例：判定結果Excelひな型 作成手順" />
+      </div>
+      <div class="field">
+        <label>参考リンク（URL）</label>
+        <input id="manual-url-input" type="url" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label>手順・メモ</label>
+        <textarea id="manual-body-input" style="min-height:180px;" placeholder="1. 前月フォルダからコピー..."></textarea>
+      </div>
+      <div class="row">
+        <button id="manual-delete-btn" class="btn btn-danger" type="button" style="display:none;" onclick="deleteManual()">削除</button>
+        <button class="btn btn-primary grow" type="button" onclick="saveManual()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template Modal -->
+  <div id="template-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal('template-modal')">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title">締切から逆算して一括登録</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('template-modal')">閉じる</button>
+      </div>
+      <div class="field">
+        <label>テンプレート</label>
+        <select id="tpl-select"></select>
+      </div>
+      <div class="field">
+        <label>本当の締切日</label>
+        <input id="tpl-due-date" type="date" />
+      </div>
+      <button class="btn btn-primary" type="button" onclick="applyTemplate()">タスクを生成</button>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // ストレージキー & アプリデータ構造（明確に分離）
-    // =========================================================================
-    const STORAGE_KEY = 'pacenote_app_data_v2';
+    const STORAGE_KEY = 'pacenote_data_v2';
+    const GAS_KEY = 'pacenote_gas_url';
 
-    const state = {
-      activeTab: 'today',
-      // 永続化対象データ
-      data: {
-        manuals: [],      // [{ id, title, body, link, updatedAt }]
-        tasks: [],        // [{ id, title, doDate, dueDate, completed, completedAt, manualId, note }]
-        healthSigns: [],  // [{ id, label, defaultActive }]
-        healthLogs: {},   // { [YYYY-MM-DD]: { flags: [signId...], tobacco: number } }
-        templates: [],    // [{ id, name, items: [{ title, offsetDays, manualId }] }]
-        settings: {
-          gasUrl: '',
-          autoSync: true,
-          alertThreshold: 5,
-        }
-      },
-      // 同期状態（メモリ上＋最終同期時刻）
-      syncStatus: 'unconfigured', // 'unconfigured' | 'synced' | 'syncing' | 'error'
-      lastSyncedAt: null,
-      // UI一時状態
-      calendarYear: new Date().getFullYear(),
-      calendarMonth: new Date().getMonth(),
-      selectedDate: getTodayStr(),
-      manualSearch: '',
-      healthExpanded: true,
-    };
-
-    let autoSyncTimer = null;
-
-    // =========================================================================
-    // 日付・ユーティリティ関数
-    // =========================================================================
-    function uid(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-    }
-
-    function getTodayStr() {
+    function todayStr() {
       const d = new Date();
-      return formatDateStr(d);
-    }
-
-    function formatDateStr(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseDateStr(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function addDays(dateStr, days) {
-      const d = parseDateStr(dateStr);
+      const d = new Date(dateStr + 'T00:00:00');
       d.setDate(d.getDate() + days);
-      return formatDateStr(d);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function diffDaysFromToday(dateStr) {
-      if (!dateStr) return null;
-      const t = parseDateStr(getTodayStr());
-      const target = parseDateStr(dateStr);
-      return Math.round((target - t) / (1000 * 60 * 60 * 24));
+    function diffDays(a, b) {
+      const da = new Date(a + 'T00:00:00');
+      const db = new Date(b + 'T00:00:00');
+      return Math.round((da - db) / 86400000);
     }
 
-    function formatShort(dateStr) {
-      if (!dateStr) return '';
-      const [, m, d] = dateStr.split('-');
-      return `${Number(m)}/${Number(d)}`;
-    }
-
-    function formatJP(dateStr) {
-      if (!dateStr) return '';
-      const d = parseDateStr(dateStr);
-      const w = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${w[d.getDay()]})`;
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    // =========================================================================
-    // ローカル保存 & 初期サンプルデータ
-    // =========================================================================
-    function loadLocalData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          seedInitialData();
-          saveLocalData(false);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        mergeData(parsed);
-        state.syncStatus = state.data.settings.gasUrl ? 'synced' : 'unconfigured';
-      } catch (e) {
-        console.error('ローカル読込エラー:', e);
-        seedInitialData();
-      }
-    }
-
-    function mergeData(parsed) {
-      if (!parsed || typeof parsed !== 'object') return;
-      if (Array.isArray(parsed.manuals)) state.data.manuals = parsed.manuals;
-      if (Array.isArray(parsed.tasks)) state.data.tasks = parsed.tasks;
-      if (Array.isArray(parsed.healthSigns)) state.data.healthSigns = parsed.healthSigns;
-      if (parsed.healthLogs && typeof parsed.healthLogs === 'object') state.data.healthLogs = parsed.healthLogs;
-      if (Array.isArray(parsed.templates)) state.data.templates = parsed.templates;
-      if (parsed.settings && typeof parsed.settings === 'object') {
-        state.data.settings = {
-          gasUrl: typeof parsed.settings.gasUrl === 'string' ? parsed.settings.gasUrl : '',
-          autoSync: parsed.settings.autoSync !== false,
-          alertThreshold: Number(parsed.settings.alertThreshold) || 5,
-        };
-      }
-    }
-
-    function saveLocalData(triggerAutoSync = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-      } catch (e) {
-        console.error('ローカル保存エラー:', e);
-        showToast('ブラウザ保存に失敗しました');
-      }
-
-      if (triggerAutoSync && state.data.settings.autoSync && state.data.settings.gasUrl) {
-        scheduleAutoSync();
-      }
-    }
-
-    function seedInitialData() {
-      const today = getTodayStr();
-      const m1 = 'man_excel_template';
-      const m2 = 'man_contact_template';
-
-      state.data.manuals = [
+    const defaultData = {
+      manuals: [
         {
-          id: m1,
+          id: 'man_excel_template',
           title: '判定結果Excelひな型 作成手順',
-          body: '1. 前月フォルダから「判定結果_YYYYMM.xlsx」をコピー\n2. 最新マスタから対象者リストを貼り付け\n3. 数式エラー（#REF!など）がないか確認\n\n【追記メモ】\n・前年比の列は書式崩れしやすいので値貼り付けする\n・迷ったことがあればここに1行ずつ足していく',
-          link: 'https://example.com',
-          updatedAt: new Date().toISOString(),
+          body: '1. 前月フォルダから「判定結果_YYYYMM.xlsx」をコピー\n2. シート名を当月に変更\n3. 参照範囲と数式エラー（#REF!等）を確認',
+          url: '',
+          updatedAt: todayStr()
         },
         {
-          id: m2,
+          id: 'man_contact_tpl',
           title: '調整・確認依頼の連絡テンプレ',
-          body: '件名：【確認依頼】今月の判定スケジュールについて\n\nお疲れ様です。\n今月の判定結果提出に向けてひな型を準備しました。\n〇日までに確認事項があればご共有いただけますと幸いです。\n\n※連絡が重い日は下書きだけ作って少し寝かせる',
-          link: '',
-          updatedAt: new Date().toISOString(),
+          body: '件名：【確認依頼】今月の判定スケジュールについて\n\nお疲れ様です。\n今月の判定結果提出に向けて、〇日までにデータのご確認をお願いいたします。',
+          url: '',
+          updatedAt: todayStr()
         }
-      ];
-
-      state.data.tasks = [
+      ],
+      tasks: [
         {
-          id: uid('task'),
-          title: '判定結果Excelのひな型作成',
-          doDate: today,
-          dueDate: addDays(today, 5),
-          completed: false,
-          completedAt: null,
-          manualId: m1,
-          note: '先回りで骨組みだけ作っておく'
-        },
-        {
-          id: uid('task'),
-          title: '関係者へスケジュール調整連絡',
-          doDate: today,
-          dueDate: addDays(today, 2),
-          completed: false,
-          completedAt: null,
-          manualId: m2,
-          note: 'テンプレをコピペして送る'
+          id: 't_sample_1',
+          title: '判定結果Excelひな型を作成',
+          doDate: todayStr(),
+          dueDate: addDays(todayStr(), 5),
+          manualId: 'man_excel_template',
+          memo: '',
+          done: false,
+          doneAt: null
         }
-      ];
-
-      state.data.healthSigns = [
-        { id: 'sign_morning', label: '朝起きるのがつらかった', defaultActive: false },
-        { id: 'sign_eat', label: '過食気味', defaultActive: false },
-        { id: 'sign_miss', label: 'メール/チャットの見落とし', defaultActive: false },
-        { id: 'sign_room', label: '部屋が散らかり気味', defaultActive: false },
-        { id: 'sign_dish', label: '皿洗い未完了', defaultActive: false },
-        { id: 'sign_holiday', label: '休日活動的になれなかった', defaultActive: false },
-      ];
-
-      state.data.healthLogs = {
-        [addDays(today, -2)]: { flags: ['sign_morning'], tobacco: 5 },
-        [addDays(today, -1)]: { flags: ['sign_room'], tobacco: 6 },
-        [today]: { flags: [], tobacco: 4 },
-      };
-
-      state.data.templates = [
+      ],
+      healthSigns: [
+        '朝起きるのがつらい',
+        '必要以上に食べた',
+        'メール/チャット見落とし',
+        '部屋が散らかっている',
+        '皿洗いができていない',
+        '休日あまり動けなかった'
+      ],
+      healthLogs: {},
+      templates: [
         {
-          id: uid('tpl'),
-          name: '月次判定結果提出',
+          id: 'tpl_monthly_judge',
+          name: '月次：判定結果の提出（逆算）',
           items: [
-            { title: '判定結果Excelひな型作成', offsetDays: 5, manualId: m1 },
-            { title: 'データ入力・集計作業', offsetDays: 3, manualId: m1 },
-            { title: '関係者へ確認・調整連絡', offsetDays: 2, manualId: m2 },
-            { title: '最終確認・提出', offsetDays: 0, manualId: '' },
+            { title: '判定結果Excelひな型を作成', offsetDays: -5, manualId: 'man_excel_template' },
+            { title: '関係各所への確認・調整連絡', offsetDays: -2, manualId: 'man_contact_tpl' },
+            { title: '最終チェックと提出', offsetDays: 0, manualId: '' }
           ]
         }
-      ];
+      ]
+    };
 
-      state.data.settings = {
-        gasUrl: '',
-        autoSync: true,
-        alertThreshold: 5,
-      };
-    }
+    let data = loadData();
+    let state = {
+      tab: 'today',
+      selectedDate: todayStr(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth()
+    };
 
-    // =========================================================================
-    // Google Apps Script (GAS) 同期処理
-    // =========================================================================
-    function updateSyncBadge() {
-      const btn = document.getElementById('syncStatusBtn');
-      const icon = document.getElementById('syncStatusIcon');
-      const text = document.getElementById('syncStatusText');
-      if (!btn || !icon || !text) return;
-
-      btn.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 transition active:scale-95';
-
-      if (!state.data.settings.gasUrl) {
-        btn.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-500');
-        icon.className = 'fa-solid fa-cloud text-[11px]';
-        text.textContent = '未設定';
-      } else if (state.syncStatus === 'syncing') {
-        btn.classList.add('bg-brand-50', 'border-brand-200', 'text-brand-600');
-        icon.className = 'fa-solid fa-arrows-rotate fa-spin text-[11px]';
-        text.textContent = '同期中';
-      } else if (state.syncStatus === 'error') {
-        btn.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-600');
-        icon.className = 'fa-solid fa-triangle-exclamation text-[11px]';
-        text.textContent = '同期失敗';
-      } else {
-        btn.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
-        icon.className = 'fa-solid fa-cloud-check text-[11px]';
-        text.textContent = '同期済';
-      }
-    }
-
-    function scheduleAutoSync() {
-      clearTimeout(autoSyncTimer);
-      autoSyncTimer = setTimeout(() => {
-        pushToGas(true);
-      }, 1200);
-    }
-
-    async function pushToGas(isAuto = false) {
-      const url = (state.data.settings.gasUrl || '').trim();
-      if (!url) {
-        if (!isAuto) showToast('設定タブでGASのURLを入力してください');
-        return;
-      }
-
-      state.syncStatus = 'syncing';
-      updateSyncBadge();
-
+    function loadData() {
       try {
-        // CORSプリフライト回避のため Content-Type: text/plain で送信
-        const payload = {
-          action: 'save',
-          data: {
-            manuals: state.data.manuals,
-            tasks: state.data.tasks,
-            healthSigns: state.data.healthSigns,
-            healthLogs: state.data.healthLogs,
-            templates: state.data.templates,
-            settings: {
-              ...state.data.settings,
-            }
-          }
-        };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultData), ...parsed };
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
 
-        const res = await fetch(url, {
+    function saveData(shouldPush = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      renderAll();
+      if (shouldPush && getGasUrl()) {
+        pushToCloud();
+      }
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_KEY) || '').trim();
+    }
+
+    function setSyncBadge(text, cls = '') {
+      const el = document.getElementById('sync-badge');
+      el.textContent = text;
+      el.className = 'sync-badge ' + cls;
+    }
+
+    async function pushToCloud() {
+      const url = getGasUrl();
+      if (!url) return setSyncBadge('同期: 未設定');
+      setSyncBadge('同期中...', 'ing');
+      try {
+        await fetch(url, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(data)
         });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json().catch(() => ({ ok: true }));
-        if (json && json.ok === false) throw new Error(json.error || '保存エラー');
-
-        state.syncStatus = 'synced';
-        state.lastSyncedAt = new Date().toLocaleString('ja-JP');
-        updateSyncBadge();
-        if (!isAuto) showToast('クラウドに保存（送信）しました');
-        if (state.activeTab === 'settings') render();
-      } catch (err) {
-        console.error('GAS送信エラー:', err);
-        state.syncStatus = 'error';
-        updateSyncBadge();
-        if (!isAuto) showToast('送信に失敗しました（URLや公開設定を確認）');
+        setSyncBadge('同期済', 'ok');
+      } catch (e) {
+        setSyncBadge('同期失敗', 'err');
       }
     }
 
-    async function pullFromGas(isAuto = false) {
-      const url = (state.data.settings.gasUrl || '').trim();
-      if (!url) {
-        if (!isAuto) showToast('設定タブでGASのURLを入力してください');
-        return;
-      }
-
-      state.syncStatus = 'syncing';
-      updateSyncBadge();
-
+    async function syncFromCloud() {
+      const url = getGasUrl();
+      if (!url) return setSyncBadge('同期: 未設定');
+      setSyncBadge('取得中...', 'ing');
       try {
-        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
-          method: 'GET',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(url);
         const json = await res.json();
-
-        // { ok: true, data: {...} } または生データそのままの両方に対応
-        const incoming = json && json.data ? json.data : json;
-        if (incoming && typeof incoming === 'object' && Object.keys(incoming).length > 0) {
-          // 接続先URL自体は消えないように保持
-          const currentUrl = state.data.settings.gasUrl;
-          mergeData(incoming);
-          if (!state.data.settings.gasUrl) {
-            state.data.settings.gasUrl = currentUrl;
-          }
-          saveLocalData(false);
+        if (json && (json.tasks || json.manuals)) {
+          data = { ...structuredClone(defaultData), ...json };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          renderAll();
+          setSyncBadge('同期済', 'ok');
+        } else {
+          setSyncBadge('データなし', '');
         }
-
-        state.syncStatus = 'synced';
-        state.lastSyncedAt = new Date().toLocaleString('ja-JP');
-        updateSyncBadge();
-        render();
-        if (!isAuto) showToast('クラウドから読込（受信）しました');
-      } catch (err) {
-        console.error('GAS受信エラー:', err);
-        state.syncStatus = 'error';
-        updateSyncBadge();
-        if (!isAuto) showToast('読込に失敗しました（URLや公開設定を確認）');
+      } catch (e) {
+        setSyncBadge('同期失敗', 'err');
       }
     }
 
-    document.getElementById('syncStatusBtn').addEventListener('click', () => {
-      if (!state.data.settings.gasUrl) {
-        switchTab('settings');
-        return;
-      }
-      pushToGas(false);
-    });
-
-    // =========================================================================
-    // 予兆サイン集計
-    // =========================================================================
-    function getHealthLog(dateStr) {
-      return state.data.healthLogs[dateStr] || { flags: [], tobacco: 0 };
+    function saveGasUrlAndPush() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      localStorage.setItem(GAS_KEY, url);
+      if (url) pushToCloud();
+      else setSyncBadge('同期: 未設定');
     }
 
-    function ensureHealthLog(dateStr) {
-      if (!state.data.healthLogs[dateStr]) {
-        state.data.healthLogs[dateStr] = { flags: [], tobacco: 0 };
-      }
-      return state.data.healthLogs[dateStr];
-    }
-
-    function getRecent7DaysFlagsCount() {
-      const today = getTodayStr();
-      let total = 0;
-      const validIds = new Set(state.data.healthSigns.map(s => s.id));
-      for (let i = 0; i < 7; i++) {
-        const log = state.data.healthLogs[addDays(today, -i)];
-        if (log && Array.isArray(log.flags)) {
-          total += log.flags.filter(id => validIds.has(id)).length;
-        }
-      }
-      return total;
-    }
-
-    // =========================================================================
-    // モーダル制御
-    // =========================================================================
-    function openModal(title, html, onMount) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalOverlay').classList.remove('hidden');
-      if (typeof onMount === 'function') onMount(document.getElementById('modalBody'));
-    }
-
-    function closeModal() {
-      document.getElementById('modalOverlay').classList.add('hidden');
-      document.getElementById('modalBody').innerHTML = '';
-    }
-
-    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-    document.getElementById('modalOverlay').addEventListener('click', (e) => {
-      if (e.target.id === 'modalOverlay') closeModal();
-    });
-
-    // =========================================================================
-    // タブ切り替え & 全体描画
-    // =========================================================================
+    /* Navigation */
     function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-brand-600', active);
-        btn.classList.toggle('text-slate-400', !active);
-        btn.querySelector('span').classList.toggle('font-semibold', active);
-        btn.querySelector('span').classList.toggle('font-medium', !active);
+      state.tab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
       });
-      render();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+    function renderAll() {
+      const subMap = {
+        today: '今日のタスクと予兆チェック',
+        calendar: 'スケジュール・履歴',
+        manuals: `マニュアル保存庫（${data.manuals.length}件）`,
+        settings: '設定・同期・バックアップ'
+      };
+      document.getElementById('header-sub').textContent = subMap[state.tab];
+      document.getElementById('today-date-label').textContent = todayStr().slice(5).replace('-', '/');
+      document.getElementById('gas-url-input').value = getGasUrl();
 
-    function render() {
-      const titleEl = document.getElementById('headerTitle');
-      const dateEl = document.getElementById('headerDateText');
-      const main = document.getElementById('mainContent');
-
-      titleEl.textContent = 'ペースノート';
-      if (state.activeTab === 'today') dateEl.textContent = formatJP(getTodayStr());
-      if (state.activeTab === 'calendar') dateEl.textContent = 'カレンダー（履歴と予兆の波）';
-      if (state.activeTab === 'manuals') dateEl.textContent = `マニュアル保存庫（${state.data.manuals.length}件）`;
-      if (state.activeTab === 'settings') dateEl.textContent = '設定・クラウド同期・バックアップ';
-
-      updateSyncBadge();
-
-      if (state.activeTab === 'today') renderTodayTab(main);
-      else if (state.activeTab === 'calendar') renderCalendarTab(main);
-      else if (state.activeTab === 'manuals') renderManualsTab(main);
-      else if (state.activeTab === 'settings') renderSettingsTab(main);
+      renderAlert();
+      renderTodayTasks();
+      renderTodaySigns();
+      renderCalendar();
+      renderManuals();
+      renderSettingsSigns();
     }
 
-    // =========================================================================
-    // 「今日」タブ
-    // =========================================================================
-    function renderTodayTab(container) {
-      const today = getTodayStr();
-      const flags7d = getRecent7DaysFlagsCount();
-      const showAlert = flags7d >= state.data.settings.alertThreshold;
+    function renderAlert() {
+      const el = document.getElementById('alert-banner');
+      let count = 0;
+      const t = todayStr();
+      for (let i = 0; i < 7; i++) {
+        const log = data.healthLogs[addDays(t, -i)];
+        if (log && Array.isArray(log.signs)) count += log.signs.length;
+      }
+      if (count >= 8) {
+        el.textContent = `⚠ 要注意：直近7日間で予兆サインが ${count} 件出ています。負荷を落とすタイミングかもしれません。`;
+        el.className = 'alert-banner show high';
+      } else if (count >= 4) {
+        el.textContent = `△ 直近7日間で予兆サインが ${count} 件あります。少しペース配分に気をつけてみてください。`;
+        el.className = 'alert-banner show';
+      } else {
+        el.className = 'alert-banner';
+      }
+    }
 
-      const alertHtml = showAlert ? `
-        <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-start gap-2.5 text-amber-900">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 text-sm"></i>
-          <div class="text-xs leading-relaxed">
-            <span class="font-bold">今週は予兆サインがやや多めです</span>（直近7日で<strong>${flags7d}件</strong>）。今日はペースを落として大丈夫です。
-          </div>
-        </div>
-      ` : '';
+    function createTaskEl(task) {
+      const div = document.createElement('div');
+      div.className = 'task-item' + (task.done ? ' done' : '');
 
-      // 今日のタスク（doDate === today、または未完了で期限切れ、または今日完了したもの）
-      const todayTasks = state.data.tasks
-        .filter(t => t.doDate === today || (!t.completed && t.doDate < today) || (t.completed && t.completedAt && t.completedAt.startsWith(today)))
-        .sort((a, b) => {
-          if (a.completed !== b.completed) return a.completed ? 1 : -1;
-          return (a.doDate || '').localeCompare(b.doDate || '');
-        });
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'task-check';
+      cb.checked = !!task.done;
+      cb.onchange = () => {
+        task.done = cb.checked;
+        task.doneAt = task.done ? new Date().toISOString() : null;
+        saveData();
+      };
 
-      const pendingCount = todayTasks.filter(t => !t.completed).length;
+      const body = document.createElement('div');
+      body.className = 'task-body';
 
-      const tasksHtml = todayTasks.length === 0 ? `
-        <div class="text-center py-8 px-4 rounded-xl bg-white border border-dashed border-slate-200 text-slate-400">
-          <i class="fa-regular fa-circle-check text-2xl mb-1.5 text-slate-300"></i>
-          <p class="text-xs font-medium text-slate-500">今日のタスクはありません</p>
-        </div>
-      ` : todayTasks.map(t => {
-        const isDoOverdue = !t.completed && t.doDate < today;
-        const dueDiff = diffDaysFromToday(t.dueDate);
-        const manual = t.manualId ? state.data.manuals.find(m => m.id === t.manualId) : null;
+      const title = document.createElement('div');
+      title.className = 'task-title';
+      title.textContent = task.title;
+      title.style.cursor = 'pointer';
+      title.onclick = () => openTaskModal(task.id);
 
-        let dueBadgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
-        if (!t.completed && dueDiff !== null) {
-          if (dueDiff < 0) dueBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200 font-bold';
-          else if (dueDiff <= 2) dueBadgeClass = 'bg-amber-50 text-amber-700 border-amber-200 font-bold';
+      const meta = document.createElement('div');
+      meta.className = 'task-meta';
+
+      if (task.doDate) {
+        const p = document.createElement('span');
+        p.className = 'pill';
+        p.textContent = '実行 ' + task.doDate.slice(5).replace('-', '/');
+        meta.appendChild(p);
+      }
+
+      if (task.dueDate) {
+        const p = document.createElement('span');
+        const remain = diffDays(task.dueDate, todayStr());
+        let cls = 'pill';
+        if (!task.done) {
+          if (remain < 0) cls += ' due-over';
+          else if (remain <= 2) cls += ' due-soon';
         }
-
-        return `
-          <div class="rounded-xl bg-white border ${t.completed ? 'border-slate-100 bg-slate-50/60' : 'border-slate-200'} p-3 shadow-sm flex items-start gap-3">
-            <button data-toggle-task="${t.id}" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-              t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-brand-500 bg-white'
-            }" aria-label="完了">
-              ${t.completed ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
-            </button>
-            <div class="flex-1 min-w-0 cursor-pointer" data-edit-task="${t.id}">
-              <div class="text-sm font-semibold leading-snug break-words ${t.completed ? 'task-done' : 'text-slate-800'}">
-                ${escapeHtml(t.title)}
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                <span class="px-1.5 py-0.5 rounded text-[10px] border ${isDoOverdue ? 'bg-rose-50 text-rose-600 border-rose-200 font-semibold' : 'bg-slate-50 text-slate-500 border-slate-200'}">
-                  ${isDoOverdue ? '繰越' : '実行'}: ${formatShort(t.doDate)}
-                </span>
-                ${t.dueDate ? `
-                  <span class="px-1.5 py-0.5 rounded text-[10px] border ${dueBadgeClass}">
-                    締切: ${formatShort(t.dueDate)}
-                  </span>
-                ` : ''}
-                ${t.note ? `<span class="text-[11px] text-slate-400 truncate max-w-[150px]">${escapeHtml(t.note)}</span>` : ''}
-              </div>
-            </div>
-            ${manual ? `
-              <button data-open-manual="${manual.id}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100 flex flex-col items-center justify-center transition">
-                <i class="fa-solid fa-book-open text-xs"></i>
-                <span class="text-[9px] font-bold mt-0.5 leading-none">手順</span>
-              </button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      const todayLog = getHealthLog(today);
-      const chipsHtml = state.data.healthSigns.map(sign => {
-        const active = (todayLog.flags || []).includes(sign.id);
-        return `
-          <button data-toggle-sign="${sign.id}" class="px-3 py-2 rounded-xl text-xs font-medium border text-left transition flex items-center justify-between gap-2 ${
-            active
-              ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-sm'
-              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-          }">
-            <span class="truncate">${escapeHtml(sign.label)}</span>
-            <i class="fa-solid ${active ? 'fa-circle-check text-amber-500' : 'fa-circle text-slate-200'} text-sm shrink-0"></i>
-          </button>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        ${alertHtml}
-
-        <!-- 操作ボタン行 -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-            <span>今日のタスク</span>
-            <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[11px] font-bold">${pendingCount}</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btnTemplateGen" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 shadow-sm">
-              <i class="fa-solid fa-wand-magic-sparkles text-brand-600 text-[11px]"></i> テンプレ生成
-            </button>
-            <button id="btnAddTask" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm">
-              <i class="fa-solid fa-plus text-[11px]"></i> タスク追加
-            </button>
-          </div>
-        </div>
-
-        <!-- タスク一覧 -->
-        <section class="space-y-2">${tasksHtml}</section>
-
-        <!-- 今日の予兆チェック（折りたたみ可能） -->
-        <section class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <button id="btnToggleHealth" class="w-full px-4 py-3 flex items-center justify-between bg-slate-50/70 hover:bg-slate-100/70 transition">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-heart-pulse text-rose-400 text-sm"></i>
-              <span class="text-sm font-bold text-slate-700">今日の予兆チェック</span>
-              ${(todayLog.flags?.length || 0) > 0
-                ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${todayLog.flags.length}件</span>`
-                : `<span class="text-[11px] text-slate-400">問題なし</span>`}
-            </div>
-            <i class="fa-solid fa-chevron-${state.healthExpanded ? 'up' : 'down'} text-slate-400 text-xs"></i>
-          </button>
-          ${state.healthExpanded ? `
-            <div class="p-3.5 space-y-3 border-t border-slate-100">
-              <p class="text-[11px] text-slate-500">当てはまったものだけタップしてください。</p>
-              <div class="grid grid-cols-1 gap-2">${chipsHtml || '<p class="text-xs text-slate-400">設定タブで項目を追加できます。</p>'}</div>
-              <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                <div class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-smoking text-slate-400"></i> タバコの本数
-                </div>
-                <div class="flex items-center gap-3">
-                  <button id="btnTobMinus" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base active:scale-95 transition">−</button>
-                  <span class="w-7 text-center text-base font-bold text-slate-800 tabular-nums">${todayLog.tobacco || 0}</span>
-                  <button id="btnTobPlus" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base active:scale-95 transition">＋</button>
-                </div>
-              </div>
-            </div>
-          ` : ''}
-        </section>
-      `;
-
-      document.getElementById('btnAddTask').addEventListener('click', () => openTaskModal(null));
-      document.getElementById('btnTemplateGen').addEventListener('click', openTemplateGenModal);
-
-      container.querySelectorAll('[data-toggle-task]').forEach(btn => {
-        btn.addEventListener('click', () => toggleTask(btn.dataset.toggleTask));
-      });
-      container.querySelectorAll('[data-edit-task]').forEach(el => {
-        el.addEventListener('click', () => {
-          const t = state.data.tasks.find(x => x.id === el.dataset.editTask);
-          if (t) openTaskModal(t);
-        });
-      });
-      container.querySelectorAll('[data-open-manual]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = state.data.manuals.find(x => x.id === btn.dataset.openManual);
-          if (m) openManualModal(m);
-        });
-      });
-
-      document.getElementById('btnToggleHealth').addEventListener('click', () => {
-        state.healthExpanded = !state.healthExpanded;
-        render();
-      });
-      container.querySelectorAll('[data-toggle-sign]').forEach(btn => {
-        btn.addEventListener('click', () => toggleSign(today, btn.dataset.toggleSign));
-      });
-      document.getElementById('btnTobMinus')?.addEventListener('click', () => updateTobacco(today, -1));
-      document.getElementById('btnTobPlus')?.addEventListener('click', () => updateTobacco(today, 1));
-    }
-
-    function toggleTask(taskId) {
-      const t = state.data.tasks.find(x => x.id === taskId);
-      if (!t) return;
-      t.completed = !t.completed;
-      t.completedAt = t.completed ? new Date().toISOString() : null;
-      saveLocalData(true);
-      render();
-      showToast(t.completed ? '完了しました' : '未完了に戻しました');
-    }
-
-    function toggleSign(dateStr, signId) {
-      const log = ensureHealthLog(dateStr);
-      if (!Array.isArray(log.flags)) log.flags = [];
-      const idx = log.flags.indexOf(signId);
-      if (idx >= 0) log.flags.splice(idx, 1);
-      else log.flags.push(signId);
-      saveLocalData(true);
-      render();
-    }
-
-    function updateTobacco(dateStr, delta) {
-      const log = ensureHealthLog(dateStr);
-      log.tobacco = Math.max(0, (log.tobacco || 0) + delta);
-      saveLocalData(true);
-      render();
-    }
-
-    // =========================================================================
-    // 「カレンダー」タブ
-    // =========================================================================
-    function renderCalendarTab(container) {
-      const year = state.calendarYear;
-      const month = state.calendarMonth;
-      const firstDay = new Date(year, month, 1);
-      const lastDay = new Date(year, month + 1, 0);
-      const startWeekday = firstDay.getDay();
-      const daysInMonth = lastDay.getDate();
-      const today = getTodayStr();
-      const validSignIds = new Set(state.data.healthSigns.map(s => s.id));
-
-      let cellsHtml = '';
-      for (let i = 0; i < startWeekday; i++) {
-        cellsHtml += `<div class="h-14 rounded-lg bg-slate-50/50"></div>`;
+        p.className = cls;
+        p.textContent = '締切 ' + task.dueDate.slice(5).replace('-', '/');
+        meta.appendChild(p);
       }
 
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const isToday = dStr === today;
-        const isSelected = dStr === state.selectedDate;
-
-        const dayTasks = state.data.tasks.filter(t => t.doDate === dStr || t.dueDate === dStr);
-        const doTasks = state.data.tasks.filter(t => t.doDate === dStr);
-        const doneCount = doTasks.filter(t => t.completed).length;
-        const hasDue = state.data.tasks.some(t => t.dueDate === dStr && !t.completed);
-
-        const log = state.data.healthLogs[dStr];
-        const flagCount = log && Array.isArray(log.flags) ? log.flags.filter(id => validSignIds.has(id)).length : 0;
-
-        let dotColor = '';
-        if (flagCount >= 3) dotColor = 'bg-rose-400';
-        else if (flagCount >= 1) dotColor = 'bg-amber-400';
-        else if (log) dotColor = 'bg-emerald-400';
-
-        cellsHtml += `
-          <button data-sel-date="${dStr}" class="h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition ${
-            isSelected ? 'border-brand-500 bg-brand-50/70 ring-1 ring-brand-500'
-              : isToday ? 'border-brand-300 bg-white'
-              : 'border-slate-100 bg-white hover:bg-slate-50'
-          }">
-            <div class="flex items-center gap-0.5">
-              <span class="text-xs font-bold ${isToday ? 'text-brand-600' : 'text-slate-700'}">${day}</span>
-              ${hasDue ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="締切日"></span>' : ''}
-            </div>
-            <div class="flex flex-col items-center gap-0.5">
-              ${doTasks.length > 0 ? `<span class="text-[9px] font-semibold px-1 rounded ${doneCount === doTasks.length ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${doneCount}/${doTasks.length}</span>` : ''}
-              ${dotColor ? `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : '<span class="w-1.5 h-1.5"></span>'}
-            </div>
-          </button>
-        `;
+      if (task.manualId) {
+        const m = data.manuals.find(x => x.id === task.manualId);
+        if (m) {
+          const mp = document.createElement('span');
+          mp.className = 'pill manual';
+          mp.textContent = '📖 ' + m.title;
+          mp.onclick = (e) => {
+            e.stopPropagation();
+            openManualModal(m.id);
+          };
+          meta.appendChild(mp);
+        }
       }
 
-      const sel = state.selectedDate;
-      const selTasks = Array.from(new Map(
-        state.data.tasks
-          .filter(t => t.doDate === sel || t.dueDate === sel || (t.completedAt && t.completedAt.startsWith(sel)))
-          .map(t => [t.id, t])
-      ).values());
-      const selLog = getHealthLog(sel);
-
-      const selTasksHtml = selTasks.length === 0
-        ? `<p class="text-xs text-slate-400 py-1">この日のタスクはありません</p>`
-        : selTasks.map(t => `
-          <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-b-0 gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <button data-cal-toggle-task="${t.id}" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
-                ${t.completed ? '<i class="fa-solid fa-check text-[9px]"></i>' : ''}
-              </button>
-              <div class="min-w-0">
-                <div class="text-xs font-medium truncate ${t.completed ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(t.title)}</div>
-                <div class="text-[10px] text-slate-400">実行:${formatShort(t.doDate)}${t.dueDate ? ` / 締切:${formatShort(t.dueDate)}` : ''}</div>
-              </div>
-            </div>
-            ${t.manualId ? `<button data-open-manual="${t.manualId}" class="text-brand-600 text-xs shrink-0 px-1.5"><i class="fa-solid fa-book-open"></i></button>` : ''}
-          </div>
-        `).join('');
-
-      const selSignsHtml = state.data.healthSigns.map(s => {
-        const active = (selLog.flags || []).includes(s.id);
-        return `
-          <button data-cal-toggle-sign="${s.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-            active ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-500'
-          }">${active ? '✓ ' : ''}${escapeHtml(s.label)}</button>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <section class="rounded-2xl bg-white border border-slate-200 p-3 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <button id="btnPrevMonth" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-            <h2 class="text-sm font-bold text-slate-800">${year}年 ${month + 1}月</h2>
-            <button id="btnNextMonth" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-600"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-          </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
-            <span class="text-rose-400">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-brand-500">土</span>
-          </div>
-          <div class="grid grid-cols-7 gap-1">${cellsHtml}</div>
-          <div class="flex flex-wrap items-center justify-end gap-3 text-[10px] text-slate-400 pt-1">
-            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>締切日</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>通常</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>予兆1-2</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>予兆3+</span>
-          </div>
-        </section>
-
-        <section class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">${formatJP(sel)}</h3>
-            <button id="btnAddOnDate" class="text-xs font-semibold text-brand-600 hover:underline">+ タスク追加</button>
-          </div>
-          <div>${selTasksHtml}</div>
-          <div class="pt-2 border-t border-slate-100 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-400">予兆サイン</span>
-              <div class="flex items-center gap-2 text-xs">
-                <i class="fa-solid fa-smoking text-slate-400"></i>
-                <button id="calTobMinus" class="w-6 h-6 rounded bg-slate-100 font-bold">−</button>
-                <span class="w-5 text-center font-bold">${selLog.tobacco || 0}</span>
-                <button id="calTobPlus" class="w-6 h-6 rounded bg-slate-100 font-bold">＋</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1.5">${selSignsHtml}</div>
-          </div>
-        </section>
-      `;
-
-      document.getElementById('btnPrevMonth').addEventListener('click', () => {
-        state.calendarMonth--;
-        if (state.calendarMonth < 0) { state.calendarMonth = 11; state.calendarYear--; }
-        render();
-      });
-      document.getElementById('btnNextMonth').addEventListener('click', () => {
-        state.calendarMonth++;
-        if (state.calendarMonth > 11) { state.calendarMonth = 0; state.calendarYear++; }
-        render();
-      });
-      container.querySelectorAll('[data-sel-date]').forEach(btn => {
-        btn.addEventListener('click', () => { state.selectedDate = btn.dataset.selDate; render(); });
-      });
-      container.querySelectorAll('[data-cal-toggle-task]').forEach(btn => {
-        btn.addEventListener('click', () => toggleTask(btn.dataset.calToggleTask));
-      });
-      container.querySelectorAll('[data-open-manual]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = state.data.manuals.find(x => x.id === btn.dataset.openManual);
-          if (m) openManualModal(m);
-        });
-      });
-      container.querySelectorAll('[data-cal-toggle-sign]').forEach(btn => {
-        btn.addEventListener('click', () => toggleSign(sel, btn.dataset.calToggleSign));
-      });
-      document.getElementById('calTobMinus').addEventListener('click', () => updateTobacco(sel, -1));
-      document.getElementById('calTobPlus').addEventListener('click', () => updateTobacco(sel, 1));
-      document.getElementById('btnAddOnDate').addEventListener('click', () => openTaskModal(null, sel));
+      body.appendChild(title);
+      body.appendChild(meta);
+      div.appendChild(cb);
+      div.appendChild(body);
+      return div;
     }
 
-    // =========================================================================
-    // 「マニュアル」タブ
-    // =========================================================================
-    function renderManualsTab(container) {
-      const q = state.manualSearch.trim().toLowerCase();
-      const list = state.data.manuals
-        .filter(m => !q || (m.title || '').toLowerCase().includes(q) || (m.body || '').toLowerCase().includes(q))
-        .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-
-      const cardsHtml = list.length === 0 ? `
-        <div class="text-center py-10 text-slate-400">
-          <i class="fa-solid fa-book text-3xl mb-2 text-slate-300"></i>
-          <p class="text-xs font-medium text-slate-500">マニュアルが見つかりません</p>
-        </div>
-      ` : list.map(m => `
-        <button data-edit-manual="${m.id}" class="w-full text-left rounded-xl bg-white border border-slate-200 hover:border-brand-300 p-3.5 shadow-sm transition space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-800">${escapeHtml(m.title)}</h3>
-            ${m.link ? '<i class="fa-solid fa-arrow-up-right-from-square text-brand-500 text-xs mt-1 shrink-0"></i>' : ''}
-          </div>
-          <p class="text-xs text-slate-500 line-clamp-2 whitespace-pre-line leading-relaxed">${escapeHtml(m.body || '（本文なし）')}</p>
-        </button>
-      `).join('');
-
-      container.innerHTML = `
-        <div class="flex gap-2">
-          <div class="relative flex-1">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input id="manualSearchInput" type="search" value="${escapeHtml(state.manualSearch)}" placeholder="検索..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-brand-500" />
-          </div>
-          <button id="btnNewManual" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0 shadow-sm">
-            + 新規マニュアル
-          </button>
-        </div>
-        <div class="space-y-2.5">${cardsHtml}</div>
-      `;
-
-      const input = document.getElementById('manualSearchInput');
-      input.addEventListener('input', (e) => {
-        state.manualSearch = e.target.value;
-        const pos = e.target.selectionStart;
-        render();
-        const next = document.getElementById('manualSearchInput');
-        if (next) { next.focus(); next.setSelectionRange(pos, pos); }
-      });
-
-      document.getElementById('btnNewManual').addEventListener('click', () => openManualModal(null));
-      container.querySelectorAll('[data-edit-manual]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = state.data.manuals.find(x => x.id === btn.dataset.editManual);
-          if (m) openManualModal(m);
-        });
-      });
-    }
-
-    // =========================================================================
-    // 「設定」タブ（GAS同期・テンプレ・予兆・バックアップ）
-    // =========================================================================
-    function renderSettingsTab(container) {
-      const tplListHtml = state.data.templates.length === 0
-        ? `<p class="text-xs text-slate-400">テンプレートがありません</p>`
-        : state.data.templates.map(t => `
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold text-slate-800">${escapeHtml(t.name)}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${t.items.length}件の子タスク</div>
-            </div>
-            <button data-del-tpl="${t.id}" class="text-slate-400 hover:text-rose-500 px-2 py-1 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        `).join('');
-
-      const signsHtml = state.data.healthSigns.map(s => `
-        <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-b-0">
-          <span class="text-xs font-medium text-slate-700">${escapeHtml(s.label)}</span>
-          <button data-del-sign="${s.id}" class="text-slate-400 hover:text-rose-500 px-2 py-1 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-        </div>
-      `).join('');
-
-      container.innerHTML = `
-        <!-- GAS クラウド同期 -->
-        <section class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-cloud text-brand-500"></i> Googleスプレッドシート同期（GAS）
-            </h2>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">GAS Webアプリ URL</label>
-            <input id="inputGasUrl" type="url" value="${escapeHtml(state.data.settings.gasUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-500" />
-          </div>
-          <label class="flex items-center justify-between py-1 cursor-pointer">
-            <span class="text-xs font-medium text-slate-700">起動時＆変更時に自動同期する</span>
-            <input id="chkAutoSync" type="checkbox" ${state.data.settings.autoSync ? 'checked' : ''} class="w-4 h-4 accent-brand-600" />
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnPushGas" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-cloud-arrow-up"></i> 今すぐ保存（送信）
-            </button>
-            <button id="btnPullGas" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-cloud-arrow-down"></i> 今すぐ読込（受信）
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            最終同期: ${state.lastSyncedAt ? escapeHtml(state.lastSyncedAt) : 'まだ同期していません'}
-          </p>
-        </section>
-
-        <!-- テンプレート管理 -->
-        <section class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-800">逆算テンプレート管理</h2>
-            <button id="btnNewTpl" class="text-xs font-semibold text-brand-600 hover:underline">+ 追加</button>
-          </div>
-          <div class="space-y-2">${tplListHtml}</div>
-        </section>
-
-        <!-- 予兆サイン管理 -->
-        <section class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <h2 class="text-sm font-bold text-slate-800">予兆サインとしきい値</h2>
-          <div class="flex items-center justify-between gap-3">
-            <label class="text-xs font-medium text-slate-600">アラートしきい値（直近7日合計）</label>
-            <input id="inputThreshold" type="number" min="1" value="${state.data.settings.alertThreshold}" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm text-center" />
-          </div>
-          <div>${signsHtml}</div>
-          <div class="flex gap-2">
-            <input id="inputNewSign" type="text" placeholder="新しい予兆項目を追加" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs" />
-            <button id="btnAddSign" class="px-3.5 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold shrink-0">追加</button>
-          </div>
-        </section>
-
-        <!-- JSONバックアップ -->
-        <section class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-          <h2 class="text-sm font-bold text-slate-800">JSONバックアップ（手動）</h2>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnExportJson" class="py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-download"></i> エクスポート
-            </button>
-            <button id="btnImportJson" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-upload"></i> インポート
-            </button>
-          </div>
-        </section>
-      `;
-
-      document.getElementById('inputGasUrl').addEventListener('change', (e) => {
-        state.data.settings.gasUrl = e.target.value.trim();
-        state.syncStatus = state.data.settings.gasUrl ? 'synced' : 'unconfigured';
-        saveLocalData(false);
-        updateSyncBadge();
-        showToast('GAS URLを保存しました');
-      });
-
-      document.getElementById('chkAutoSync').addEventListener('change', (e) => {
-        state.data.settings.autoSync = e.target.checked;
-        saveLocalData(false);
-      });
-
-      document.getElementById('btnPushGas').addEventListener('click', () => pushToGas(false));
-      document.getElementById('btnPullGas').addEventListener('click', () => pullFromGas(false));
-
-      document.getElementById('btnNewTpl').addEventListener('click', openTemplateCreateModal);
-      container.querySelectorAll('[data-del-tpl]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.data.templates = state.data.templates.filter(t => t.id !== btn.dataset.delTpl);
-          saveLocalData(true);
-          render();
-          showToast('削除しました');
-        });
-      });
-
-      document.getElementById('inputThreshold').addEventListener('change', (e) => {
-        state.data.settings.alertThreshold = Math.max(1, Number(e.target.value) || 5);
-        saveLocalData(true);
-        showToast('しきい値を更新しました');
-      });
-
-      document.getElementById('btnAddSign').addEventListener('click', () => {
-        const val = document.getElementById('inputNewSign').value.trim();
-        if (!val) return;
-        state.data.healthSigns.push({ id: uid('sign'), label: val, defaultActive: false });
-        saveLocalData(true);
-        render();
-        showToast('追加しました');
-      });
-
-      container.querySelectorAll('[data-del-sign]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.data.healthSigns = state.data.healthSigns.filter(s => s.id !== btn.dataset.delSign);
-          saveLocalData(true);
-          render();
-        });
-      });
-
-      document.getElementById('btnExportJson').addEventListener('click', exportJson);
-      document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importFileInput').click());
-    }
-
-    // =========================================================================
-    // モーダル：タスク作成/編集（実行日 + 本当の締切日）
-    // =========================================================================
-    function openTaskModal(task = null, defaultDate = null) {
-      const isEdit = !!task;
-      const doDate = task ? task.doDate : (defaultDate || getTodayStr());
-      const dueDate = task ? (task.dueDate || '') : '';
-      const manualOptions = state.data.manuals.map(m =>
-        `<option value="${m.id}" ${task && task.manualId === m.id ? 'selected' : ''}>${escapeHtml(m.title)}</option>`
-      ).join('');
-
-      const html = `
-        <form id="taskForm" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">タスク名 *</label>
-            <input name="title" required value="${escapeHtml(task?.title || '')}" placeholder="例：判定結果Excelひな型作成" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">実行日（着手予定）</label>
-              <input name="doDate" type="date" value="${doDate}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-rose-600 mb-1">本当の締切日</label>
-              <input name="dueDate" type="date" value="${dueDate}" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/30 text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">紐づけるマニュアル</label>
-            <select name="manualId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="">（なし）</option>
-              ${manualOptions}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">メモ</label>
-            <textarea name="note" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">${escapeHtml(task?.note || '')}</textarea>
-          </div>
-          <div class="flex items-center justify-between pt-2">
-            ${isEdit ? `<button type="button" id="btnDelTask" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">削除</button>` : '<div></div>'}
-            <div class="flex gap-2">
-              <button type="button" id="btnCancelTask" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">閉じる</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">保存</button>
-            </div>
-          </div>
-        </form>
-      `;
-
-      openModal(isEdit ? 'タスクの編集' : 'タスクの追加', html, (body) => {
-        body.querySelector('#btnCancelTask').addEventListener('click', closeModal);
-        body.querySelector('#btnDelTask')?.addEventListener('click', () => {
-          state.data.tasks = state.data.tasks.filter(t => t.id !== task.id);
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast('削除しました');
-        });
-        body.querySelector('#taskForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const title = fd.get('title').trim();
-          if (!title) return;
-          if (isEdit) {
-            task.title = title;
-            task.doDate = fd.get('doDate') || getTodayStr();
-            task.dueDate = fd.get('dueDate') || '';
-            task.manualId = fd.get('manualId') || '';
-            task.note = fd.get('note').trim();
-          } else {
-            state.data.tasks.push({
-              id: uid('task'),
-              title,
-              doDate: fd.get('doDate') || getTodayStr(),
-              dueDate: fd.get('dueDate') || '',
-              completed: false,
-              completedAt: null,
-              manualId: fd.get('manualId') || '',
-              note: fd.get('note').trim(),
-            });
-          }
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast('保存しました');
-        });
-      });
-    }
-
-    // =========================================================================
-    // モーダル：マニュアル閲覧・編集
-    // =========================================================================
-    function openManualModal(manual = null) {
-      const isEdit = !!manual;
-      const html = `
-        <form id="manualForm" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">タイトル *</label>
-            <input name="title" required value="${escapeHtml(manual?.title || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold text-slate-600">関連リンク（URL）</label>
-              ${manual?.link ? `<a href="${escapeHtml(manual.link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-brand-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square mr-0.5"></i>開く</a>` : ''}
-            </div>
-            <input name="link" type="url" value="${escapeHtml(manual?.link || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">本文・手順（随時追記）</label>
-            <textarea name="body" rows="9" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm leading-relaxed">${escapeHtml(manual?.body || '')}</textarea>
-          </div>
-          <div class="flex items-center justify-between pt-2">
-            ${isEdit ? `<button type="button" id="btnDelManual" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">削除</button>` : '<div></div>'}
-            <div class="flex gap-2">
-              <button type="button" id="btnCancelManual" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">閉じる</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">保存</button>
-            </div>
-          </div>
-        </form>
-      `;
-
-      openModal(isEdit ? 'マニュアル編集' : '新規マニュアル', html, (body) => {
-        body.querySelector('#btnCancelManual').addEventListener('click', closeModal);
-        body.querySelector('#btnDelManual')?.addEventListener('click', () => {
-          state.data.manuals = state.data.manuals.filter(m => m.id !== manual.id);
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast('削除しました');
-        });
-        body.querySelector('#manualForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const title = fd.get('title').trim();
-          if (!title) return;
-          if (isEdit) {
-            manual.title = title;
-            manual.link = fd.get('link').trim();
-            manual.body = fd.get('body');
-            manual.updatedAt = new Date().toISOString();
-          } else {
-            state.data.manuals.push({
-              id: uid('man'),
-              title,
-              link: fd.get('link').trim(),
-              body: fd.get('body'),
-              updatedAt: new Date().toISOString(),
-            });
-          }
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast('マニュアルを保存しました');
-        });
-      });
-    }
-
-    // =========================================================================
-    // モーダル：テンプレートから逆算タスク生成
-    // =========================================================================
-    function openTemplateGenModal() {
-      if (state.data.templates.length === 0) {
-        showToast('先に設定タブでテンプレートを作成してください');
+    function renderTodayTasks() {
+      const box = document.getElementById('today-task-list');
+      box.innerHTML = '';
+      const t = todayStr();
+      const items = data.tasks.filter(x => x.doDate === t || (!x.done && x.doDate && x.doDate < t));
+      if (!items.length) {
+        box.innerHTML = '<p class="muted-note">今日やるべきタスクはありません。</p>';
         return;
       }
-      const opts = state.data.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}（${t.items.length}件）</option>`).join('');
-      const html = `
-        <form id="tplGenForm" class="space-y-4">
-          <p class="text-xs text-slate-500 leading-relaxed">
-            本当の締め切り日を入力すると、各子タスクの「何日前か（offsetDays）」から逆算して実行日（doDate）を自動計算し、まとめて登録します。
-          </p>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">テンプレート</label>
-            <select name="tplId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">${opts}</select>
+      items.sort((a, b) => (a.done - b.done) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      items.forEach(item => box.appendChild(createTaskEl(item)));
+    }
+
+    function getTodayLog() {
+      const t = todayStr();
+      if (!data.healthLogs[t]) data.healthLogs[t] = { signs: [], smoke: 0 };
+      return data.healthLogs[t];
+    }
+
+    function renderTodaySigns() {
+      const log = getTodayLog();
+      const grid = document.getElementById('today-signs-grid');
+      grid.innerHTML = '';
+      data.healthSigns.forEach(sign => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sign-chip' + (log.signs.includes(sign) ? ' active' : '');
+        btn.textContent = sign;
+        btn.onclick = () => {
+          const idx = log.signs.indexOf(sign);
+          if (idx >= 0) log.signs.splice(idx, 1);
+          else log.signs.push(sign);
+          saveData();
+        };
+        grid.appendChild(btn);
+      });
+      document.getElementById('smoke-count').textContent = log.smoke || 0;
+      document.getElementById('sign-summary-today').textContent =
+        log.signs.length ? `${log.signs.length}件 チェック中` : '問題なし';
+    }
+
+    function adjustSmoke(delta) {
+      const log = getTodayLog();
+      log.smoke = Math.max(0, (log.smoke || 0) + delta);
+      saveData();
+    }
+
+    /* Calendar */
+    function changeMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const y = state.calYear;
+      const m = state.calMonth;
+      document.getElementById('cal-month-label').textContent = `${y}年 ${m + 1}月`;
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+      ['日','月','火','水','木','金','土'].forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'cal-dow';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const days = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-cell empty';
+        grid.appendChild(empty);
+      }
+
+      const t = todayStr();
+      for (let d = 1; d <= days; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell' + (ds === t ? ' today' : '') + (ds === state.selectedDate ? ' selected' : '');
+        cell.onclick = () => {
+          state.selectedDate = ds;
+          renderCalendar();
+        };
+        const num = document.createElement('span');
+        num.textContent = d;
+        const dots = document.createElement('div');
+        dots.className = 'cal-dots';
+
+        if (data.tasks.some(x => x.doDate === ds)) {
+          const dt = document.createElement('span'); dt.className = 'dot task'; dots.appendChild(dt);
+        }
+        if (data.tasks.some(x => x.dueDate === ds)) {
+          const dt = document.createElement('span'); dt.className = 'dot due'; dots.appendChild(dt);
+        }
+        const log = data.healthLogs[ds];
+        if (log && log.signs && log.signs.length > 0) {
+          const dt = document.createElement('span'); dt.className = 'dot sign'; dots.appendChild(dt);
+        }
+
+        cell.appendChild(num);
+        cell.appendChild(dots);
+        grid.appendChild(cell);
+      }
+
+      document.getElementById('cal-selected-title').textContent = `${state.selectedDate} の詳細`;
+      const detail = document.getElementById('cal-detail-list');
+      detail.innerHTML = '';
+      const tasks = data.tasks.filter(x => x.doDate === state.selectedDate || x.dueDate === state.selectedDate);
+      tasks.forEach(task => detail.appendChild(createTaskEl(task)));
+      const log = data.healthLogs[state.selectedDate];
+      if (log && ((log.signs && log.signs.length) || log.smoke > 0)) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.padding = '10px 12px';
+        card.innerHTML = `<div style="font-size:12px;font-weight:700;">予兆サイン</div>
+          <div class="muted-note">${(log.signs || []).join('、') || 'なし'} / タバコ ${log.smoke || 0}本</div>`;
+        detail.appendChild(card);
+      }
+      if (!tasks.length && !detail.children.length) {
+        detail.innerHTML = '<p class="muted-note">この日の記録はありません。</p>';
+      }
+    }
+
+    /* Manuals */
+    function renderManuals() {
+      const q = (document.getElementById('manual-search').value || '').trim().toLowerCase();
+      const box = document.getElementById('manual-list');
+      box.innerHTML = '';
+      const items = data.manuals.filter(m =>
+        !q || m.title.toLowerCase().includes(q) || (m.body || '').toLowerCase().includes(q)
+      );
+      if (!items.length) {
+        box.innerHTML = '<p class="muted-note">マニュアルがありません。</p>';
+        return;
+      }
+      items.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'manual-card';
+        card.onclick = () => openManualModal(m.id);
+        card.innerHTML = `
+          <div class="manual-card-head">
+            <h3 class="manual-card-title">${escapeHtml(m.title)}</h3>
+            <span style="color:var(--primary);font-size:14px;">↗</span>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-rose-600 mb-1">締め切り日（基準日）</label>
-            <input name="dueDate" type="date" required value="${addDays(getTodayStr(), 5)}" class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/30 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" id="btnCancelGen" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">閉じる</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">まとめて生成</button>
-          </div>
-        </form>
-      `;
-      openModal('テンプレートから逆算生成', html, (body) => {
-        body.querySelector('#btnCancelGen').addEventListener('click', closeModal);
-        body.querySelector('#tplGenForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const tpl = state.data.templates.find(t => t.id === fd.get('tplId'));
-          const dueDate = fd.get('dueDate');
-          if (!tpl || !dueDate) return;
-          tpl.items.forEach(item => {
-            const offset = Number(item.offsetDays) || 0;
-            state.data.tasks.push({
-              id: uid('task'),
-              title: item.title,
-              doDate: addDays(dueDate, -offset),
-              dueDate: dueDate,
-              completed: false,
-              completedAt: null,
-              manualId: item.manualId || '',
-              note: '',
-            });
-          });
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast(`${tpl.items.length}件のタスクを生成しました`);
-        });
+          <p class="manual-card-preview">${escapeHtml(m.body || '本文なし')}</p>
+        `;
+        box.appendChild(card);
       });
     }
 
-    // =========================================================================
-    // モーダル：テンプレート新規作成
-    // =========================================================================
-    function openTemplateCreateModal() {
-      const mOpts = `<option value="">マニュアルなし</option>` + state.data.manuals.map(m => `<option value="${m.id}">${escapeHtml(m.title)}</option>`).join('');
-      const html = `
-        <form id="tplCreateForm" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">テンプレート名 *</label>
-            <input name="name" required placeholder="例：月次報告書作成" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-600">子タスク（締切の何日前か）</label>
-              <button type="button" id="btnAddRow" class="text-xs font-semibold text-brand-600">+ 行を追加</button>
-            </div>
-            <div id="tplRows" class="space-y-2">
-              <div class="tpl-row rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
-                <input type="text" required placeholder="タスク名" class="r-title w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
-                <div class="flex items-center gap-2">
-                  <input type="number" min="0" value="3" class="r-offset w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-center" />
-                  <span class="text-[11px] text-slate-500 shrink-0">日前</span>
-                  <select class="r-manual flex-1 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">${mOpts}</select>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" id="btnCancelTpl" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">閉じる</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">保存</button>
-          </div>
-        </form>
-      `;
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
 
-      openModal('逆算テンプレート作成', html, (body) => {
-        body.querySelector('#btnCancelTpl').addEventListener('click', closeModal);
-        body.querySelector('#btnAddRow').addEventListener('click', () => {
-          const div = document.createElement('div');
-          div.className = 'tpl-row rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2';
-          div.innerHTML = `
-            <div class="flex gap-2">
-              <input type="text" required placeholder="タスク名" class="r-title flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
-              <button type="button" class="btn-rm text-slate-400 hover:text-rose-500 px-1"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="number" min="0" value="0" class="r-offset w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-center" />
-              <span class="text-[11px] text-slate-500 shrink-0">日前</span>
-              <select class="r-manual flex-1 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">${mOpts}</select>
-            </div>
-          `;
-          div.querySelector('.btn-rm').addEventListener('click', () => div.remove());
-          body.querySelector('#tplRows').appendChild(div);
-        });
+    /* Modals */
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
 
-        body.querySelector('#tplCreateForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = body.querySelector('input[name="name"]').value.trim();
-          const items = Array.from(body.querySelectorAll('.tpl-row')).map(r => ({
-            title: r.querySelector('.r-title').value.trim(),
-            offsetDays: Math.max(0, Number(r.querySelector('.r-offset').value) || 0),
-            manualId: r.querySelector('.r-manual').value || '',
-          })).filter(i => i.title);
-          if (!name || items.length === 0) return;
-          state.data.templates.push({ id: uid('tpl'), name, items });
-          saveLocalData(true);
-          closeModal();
-          render();
-          showToast('テンプレートを保存しました');
+    function openTaskModal(id = null, presetDate = null) {
+      const sel = document.getElementById('task-manual-select');
+      sel.innerHTML = '<option value="">（なし）</option>' +
+        data.manuals.map(m => `<option value="${m.id}">${escapeHtml(m.title)}</option>`).join('');
+
+      const delBtn = document.getElementById('task-delete-btn');
+      if (id) {
+        const t = data.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('task-modal-title').textContent = 'タスクを編集';
+        document.getElementById('task-id').value = t.id;
+        document.getElementById('task-title-input').value = t.title;
+        document.getElementById('task-do-date').value = t.doDate || '';
+        document.getElementById('task-due-date').value = t.dueDate || '';
+        document.getElementById('task-manual-select').value = t.manualId || '';
+        document.getElementById('task-memo-input').value = t.memo || '';
+        delBtn.style.display = 'inline-flex';
+      } else {
+        document.getElementById('task-modal-title').textContent = 'タスクを追加';
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-title-input').value = '';
+        document.getElementById('task-do-date').value = presetDate || todayStr();
+        document.getElementById('task-due-date').value = '';
+        document.getElementById('task-manual-select').value = '';
+        document.getElementById('task-memo-input').value = '';
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('task-modal').classList.add('show');
+    }
+
+    function saveTask() {
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title-input').value.trim();
+      if (!title) return;
+      const obj = {
+        title,
+        doDate: document.getElementById('task-do-date').value,
+        dueDate: document.getElementById('task-due-date').value,
+        manualId: document.getElementById('task-manual-select').value,
+        memo: document.getElementById('task-memo-input').value
+      };
+      if (id) {
+        const t = data.tasks.find(x => x.id === id);
+        Object.assign(t, obj);
+      } else {
+        data.tasks.push({ id: 't_' + Date.now(), ...obj, done: false, doneAt: null });
+      }
+      closeModal('task-modal');
+      saveData();
+    }
+
+    function deleteTask() {
+      const id = document.getElementById('task-id').value;
+      data.tasks = data.tasks.filter(x => x.id !== id);
+      closeModal('task-modal');
+      saveData();
+    }
+
+    function openManualModal(id = null) {
+      const delBtn = document.getElementById('manual-delete-btn');
+      if (id) {
+        const m = data.manuals.find(x => x.id === id);
+        if (!m) return;
+        document.getElementById('manual-modal-title').textContent = 'マニュアル編集';
+        document.getElementById('manual-id').value = m.id;
+        document.getElementById('manual-title-input').value = m.title;
+        document.getElementById('manual-url-input').value = m.url || '';
+        document.getElementById('manual-body-input').value = m.body || '';
+        delBtn.style.display = 'inline-flex';
+      } else {
+        document.getElementById('manual-modal-title').textContent = '新規マニュアル';
+        document.getElementById('manual-id').value = '';
+        document.getElementById('manual-title-input').value = '';
+        document.getElementById('manual-url-input').value = '';
+        document.getElementById('manual-body-input').value = '';
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('manual-modal').classList.add('show');
+    }
+
+    function saveManual() {
+      const id = document.getElementById('manual-id').value;
+      const title = document.getElementById('manual-title-input').value.trim();
+      if (!title) return;
+      const obj = {
+        title,
+        url: document.getElementById('manual-url-input').value.trim(),
+        body: document.getElementById('manual-body-input').value,
+        updatedAt: todayStr()
+      };
+      if (id) {
+        const m = data.manuals.find(x => x.id === id);
+        Object.assign(m, obj);
+      } else {
+        data.manuals.push({ id: 'man_' + Date.now(), ...obj });
+      }
+      closeModal('manual-modal');
+      saveData();
+    }
+
+    function deleteManual() {
+      const id = document.getElementById('manual-id').value;
+      data.manuals = data.manuals.filter(x => x.id !== id);
+      closeModal('manual-modal');
+      saveData();
+    }
+
+    function openTemplateModal() {
+      const sel = document.getElementById('tpl-select');
+      sel.innerHTML = data.templates.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+      document.getElementById('tpl-due-date').value = addDays(todayStr(), 7);
+      document.getElementById('template-modal').classList.add('show');
+    }
+
+    function applyTemplate() {
+      const tpl = data.templates.find(x => x.id === document.getElementById('tpl-select').value);
+      const due = document.getElementById('tpl-due-date').value;
+      if (!tpl || !due) return;
+      tpl.items.forEach((it, idx) => {
+        data.tasks.push({
+          id: 't_' + Date.now() + '_' + idx,
+          title: it.title,
+          doDate: addDays(due, it.offsetDays || 0),
+          dueDate: due,
+          manualId: it.manualId || '',
+          memo: '',
+          done: false,
+          doneAt: null
         });
+      });
+      closeModal('template-modal');
+      saveData();
+    }
+
+    /* Settings */
+    function renderSettingsSigns() {
+      const box = document.getElementById('settings-signs-list');
+      box.innerHTML = '';
+      data.healthSigns.forEach((s, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'sign-chip';
+        chip.innerHTML = `${escapeHtml(s)} <button type="button" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:700;" onclick="removeHealthSign(${idx})">×</button>`;
+        box.appendChild(chip);
       });
     }
 
-    // =========================================================================
-    // JSON バックアップ
-    // =========================================================================
+    function addHealthSign() {
+      const input = document.getElementById('new-sign-input');
+      const v = input.value.trim();
+      if (!v) return;
+      data.healthSigns.push(v);
+      input.value = '';
+      saveData();
+    }
+
+    function removeHealthSign(idx) {
+      data.healthSigns.splice(idx, 1);
+      saveData();
+    }
+
     function exportJson() {
-      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `pacenote_backup_${getTodayStr()}.json`;
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = `pacenote_backup_${todayStr()}.json`;
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('エクスポートしました');
     }
 
-    document.getElementById('importFileInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
+    function importJson(ev) {
+      const file = ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(ev.target.result);
-          mergeData(parsed);
-          saveLocalData(true);
-          render();
-          showToast('JSONを読み込みました');
-        } catch (err) {
-          showToast('JSONの読み込みに失敗しました');
+          data = { ...structuredClone(defaultData), ...JSON.parse(reader.result) };
+          saveData();
+          alert('インポートしました');
+        } catch {
+          alert('JSONの読み込みに失敗しました');
         }
       };
       reader.readAsText(file);
-      e.target.value = '';
-    });
+    }
 
-    // =========================================================================
-    // 初期化
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadLocalData();
-      render();
-      if (state.data.settings.autoSync && state.data.settings.gasUrl) {
-        pullFromGas(true);
-      }
-    });
+    // Init
+    if (getGasUrl()) setSyncBadge('同期: 設定済', 'ok');
+    renderAll();
   </script>
 </body>
 </html>
